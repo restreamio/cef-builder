@@ -1,0 +1,50 @@
+name: Build CEF
+
+on:
+  workflow_dispatch:
+    inputs:
+      cef_branch:
+        description: 'CEF branch number to build'
+        required: true
+        default: '7778'
+      build_arm64:
+        description: 'Also build for arm64'
+        type: boolean
+        required: true
+        default: true
+
+# Required to create a release and upload assets
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: blacksmith-8vcpu-ubuntu-2404
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Set release tag as env variable
+        run: echo "RELEASE_TAG=$(date -u +'%Y-%m-%dT%H-%M-%SZ')" >> $GITHUB_ENV
+      - name: Build CEF
+        run: |
+          docker build \
+            --build-arg CEF_BRANCH=${{ inputs.cef_branch }} \
+            --build-arg BUILD_ARM64=${{ inputs.build_arm64 }} \
+            -t cef-builder .
+          docker create --name cef-extract cef-builder
+          mkdir dist
+          docker cp cef-extract:/cef/dist/. dist/
+          docker rm cef-extract
+      - name: Create GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ env.RELEASE_TAG }}
+          name: CEF ${{ inputs.cef_branch }} — ${{ env.RELEASE_TAG }}
+          body: CEF binary distribution built from branch **${{ inputs.cef_branch }}** on ${{ env.RELEASE_TAG }}.
+          files: dist/*_minimal.tar.bz2
+          fail_on_unmatched_files: true
+      - name: Cleanup Docker resources
+        if: always()
+        run: |
+          docker rm -f cef-extract || true
+          docker rmi cef-builder || true

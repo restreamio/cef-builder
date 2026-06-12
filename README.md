@@ -1,2 +1,3 @@
 # cef-builder
-Repository to cef-builder files
+
+Automatically builds CEF binaries for x86_64 and aarch64 architectures.
