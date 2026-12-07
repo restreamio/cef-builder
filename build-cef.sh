@@ -8,7 +8,7 @@ apt-get install -y --no-install-recommends curl ca-certificates lsb-release pyth
 python3 -m pip install --break-system-packages dataclasses importlib_metadata
 
 # Download the Chromium bootstrap at the selected version
-CHROMIUM_VERSION=$(curl "https://raw.githubusercontent.com/chromiumembedded/cef/refs/heads/${CEF_BRANCH}/CHROMIUM_BUILD_COMPATIBILITY.txt" 2>/dev/null | sed -ne "s#.*'chromium_checkout': 'refs/tags/\([0-9.]\+\)'#\1#p")
+CHROMIUM_VERSION=$(curl "https://raw.githubusercontent.com/chromiumembedded/cef/refs/heads/${CEF_BRANCH}/CHROMIUM_BUILD_COMPATIBILITY.txt" 2>/dev/null | sed -ne "s#.*'chromium_checkout': 'refs/tags/\([0-9.]\+\)'.*#\1#p")
 curl "https://chromium.googlesource.com/chromium/src/+/refs/tags/${CHROMIUM_VERSION}/build/install-build-deps.py?format=TEXT" | base64 -d > install-build-deps.py
 
 # Install deps with ARM cross-dependencies included
